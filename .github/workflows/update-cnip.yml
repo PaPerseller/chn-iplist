@@ -48,6 +48,7 @@ jobs:
         run: |
           git add chnroute.txt
           git add chnroute-ipv4.txt
+          git add chnroute-ipv4-for-dns.txt
           git add chnroute-ipv6.txt
           git add cn.rsc
           git add ./ruleset/ipv6-cidr.list

@@ -7,8 +7,11 @@ import netaddr
 import requests
 import yaml
 
-# 中国 IPv4 数据源：合并 metowolf 内地列表与 china-operator-ip 的 china.txt
+# 中国 IPv4 数据源：metowolf 内地列表 + china-operator-ip 的列表
 METOWOLF_CHINA_IPV4_URL = 'https://metowolf.github.io/iplist/data/special/china.txt'
+# RIR 版（仅 RIR 分配数据）：用于生成 chnroute-ipv4.txt 与 chnroute.txt
+GAOYIFAN_CHINA_RIR_IPV4_URL = 'https://raw.githubusercontent.com/gaoyifan/china-operator-ip/ip-lists/china-rir.txt'
+# 完整版（含各运营商补充数据）：仅用于生成 chnroute-ipv4-for-dns.txt
 GAOYIFAN_CHINA_IPV4_URL = 'https://raw.githubusercontent.com/gaoyifan/china-operator-ip/ip-lists/china.txt'
 # 排除规则配置仍来自 china-operator-ip 项目
 OPERATORS_YAML_URL = 'https://raw.githubusercontent.com/gaoyifan/china-operator-ip/master/operators.yaml'
@@ -41,6 +44,19 @@ def download_and_parse(url):
 def merge_and_sort_networks(networks1, networks2):
     print('Merging and sorting networks...')
     return netaddr.cidr_merge(networks1 + networks2)
+
+def apply_exclusion(networks, excluded, label):
+    """从已合并的 IPv4 前缀中剔除排除集合，返回排序后的 CIDR 列表。
+
+    剔除放在合并之后，确保排除规则同时作用于参与合并的所有数据源。
+    """
+    if not excluded:
+        return networks
+    before = len(networks)
+    result = list((netaddr.IPSet(networks) - excluded).iter_cidrs())
+    excluded_count = len(list(excluded.iter_cidrs()))
+    print(f'Excluded {excluded_count} IPv4 prefixes from {label}, lines {before} -> {len(result)}')
+    return result
 
 def write_to_file(networks, filename):
     print(f'Writing to {filename}...')
@@ -136,9 +152,12 @@ def main():
     parser.add_argument('--metowolf-china-ip-list',
                         default=os.environ.get('METOWOLF_CHINA_IPV4_SOURCE', METOWOLF_CHINA_IPV4_URL),
                         help='metowolf special/china.txt 的本地路径或 URL')
+    parser.add_argument('--gaoyifan-china-rir-ip-list',
+                        default=os.environ.get('GAOYIFAN_CHINA_RIR_IPV4_SOURCE', GAOYIFAN_CHINA_RIR_IPV4_URL),
+                        help='gaoyifan china-rir.txt 的本地路径或 URL，用于生成 chnroute-ipv4.txt/chnroute.txt')
     parser.add_argument('--gaoyifan-china-ip-list',
                         default=os.environ.get('GAOYIFAN_CHINA_IPV4_SOURCE', GAOYIFAN_CHINA_IPV4_URL),
-                        help='gaoyifan/china.txt 的本地路径或 URL')
+                        help='gaoyifan china.txt 的本地路径或 URL，用于生成 chnroute-ipv4-for-dns.txt')
     parser.add_argument('--skip-exclude', action='store_true',
                         help='跳过 operators.yaml/RIPEstat 排除步骤，适用于仅有 ip-lists 分支文件的本地合并')
     args = parser.parse_args()
@@ -152,18 +171,19 @@ def main():
 
     # Download and parse IPv4 networks
     metowolf_china = download_and_parse(args.metowolf_china_ip_list)
+    gaoyifan_china_rir = download_and_parse(args.gaoyifan_china_rir_ip_list)
     gaoyifan_china = download_and_parse(args.gaoyifan_china_ip_list)
 
-    # Merge and sort IPv4 networks
-    ipv4_networks = merge_and_sort_networks(metowolf_china, gaoyifan_china)
-
+    # chnroute-ipv4.txt / chnroute.txt：metowolf + china-rir.txt
+    ipv4_networks = merge_and_sort_networks(metowolf_china, gaoyifan_china_rir)
     # 剔除放在合并之后，确保排除规则同时作用于两个 IPv4 数据源。
-    if excluded_v4:
-        before = len(ipv4_networks)
-        ipv4_networks = list((netaddr.IPSet(ipv4_networks) - excluded_v4).iter_cidrs())
-        excluded_count = len(list(excluded_v4.iter_cidrs()))
-        print(f'Excluded {excluded_count} IPv4 prefixes, lines {before} -> {len(ipv4_networks)}')
+    ipv4_networks = apply_exclusion(ipv4_networks, excluded_v4, 'china-rir')
     write_to_file(ipv4_networks, './chnroute-ipv4.txt')
+
+    # DNS 专用列表：metowolf + china.txt（完整版），同样应用排除规则
+    dns_ipv4_networks = merge_and_sort_networks(metowolf_china, gaoyifan_china)
+    dns_ipv4_networks = apply_exclusion(dns_ipv4_networks, excluded_v4, 'china')
+    write_to_file(dns_ipv4_networks, './chnroute-ipv4-for-dns.txt')
 
     # Merge IPv4 and IPv6 networks
     all_networks = merge_and_sort_networks(ipv4_networks, ipv6_networks)
