@@ -4,7 +4,7 @@ IPv4：[metowolf/iplist](https://github.com/metowolf/iplist) 和 [gaoyifan/china
 
 IPv6：[APNIC Delegated List](http://ftp.apnic.net/apnic/stats/apnic/delegated-apnic-latest)。
 
-原数据源之一 [17mon/china_ip_list](https://github.com/17mon/china_ip_list)（IPIP 开源版）已实质上停止维护；即使偶有间隔一年以上的更新，也难以满足对时效性和精度的要求，因此弃用该数据源。
+`chnroute-ipv4` 及其衍生规则文件采用数据源之一 gaoyifan/china-operator-ip 中的 BGP + RIR 登记兜底版本，`chnroute-ipv4-for-dns` 采用其仅 BGP 版本。
 
 使用由 mosdns 项目启发的[合并优化脚本](https://github.com/PaPerseller/chn-iplist/blob/master/scripts/update_chnip.py)生成列表文件以在路由器上使用，生成时还会依据 `gaoyifan/china-operator-ip` 的 `operators.yaml` 排除指定 ASN 的 IPv4 前缀，包括排除该上游默认纳入的 `googlecn` 源 IP。并以此制作 Shadowrocket、Quantumult、acl、v2rayNG、v2rayN、pac、NekoRay/NekoBox、Loon、RouterOS、v2rayA/dae 规则和 v2ray/xray 配置内嵌规则，包含 chn-ip 列表及少量广告屏蔽规则。每15天自动更新一次。
 
@@ -56,7 +56,6 @@ IPv6：[APNIC Delegated List](http://ftp.apnic.net/apnic/stats/apnic/delegated-a
 4. 为避免 Shadowrocket 配置在线更新时覆盖自定义规则，提供此[精简配置模块](https://raw.githubusercontent.com/PaPerseller/chn-iplist/master/Shadowrocket-DIY.module)；新建模块，复制内容后按需修改保存，切勿通过 URL 添加以防被重置，仅在需要自定义规则时使用。
 5. ROS 下载 cn.rsc 推荐 [CDN 加速地址](https://edgeone.gh-proxy.org/https://raw.githubusercontent.com/PaPerseller/chn-iplist/master/cn.rsc)以提高下载成功率。
 6. sing-box 配置基于个人使用及反馈，仅供参考。因其配置语法或格式常变，本项目减少相关更新频率，**不保证**可用性。并注意，sing-box 虽集成丰富，但对部分协议的支持和跟进有限，选其作为主力工具前应仔细研究、斟酌考虑。
-7. v2raya 若使用 xray-core，建议参考[ v2raya 官方文档](https://v2raya.org/docs/advanced-application/custom-extra-config/) 使用生命周期钩子脚本[ python 版](https://github.com/PaPerseller/r2s-armbian-configure/blob/main/core-hook.py)或[ shell 版](https://github.com/PaPerseller/r2s-armbian-configure/blob/main/hook.sh)将 domainMatcher 值设为 hybrid，若服务器已启用 tcpMptcp，则脚本中可选启用客户端 tcpMptcp。
 
 ## 致谢
 
@@ -70,4 +69,3 @@ IPv6：[APNIC Delegated List](http://ftp.apnic.net/apnic/stats/apnic/delegated-a
 - [zhiyi7/gfw-pac](https://github.com/zhiyi7/gfw-pac) -  PAC 文件以及生成器
 - [snowie2000/geoview](https://github.com/snowie2000/geoview) - A handy tool to extract information from geosite/geoip
 - 其他部分规则来源的作者
-- AI 辅助实现的自动化更新
