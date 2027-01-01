@@ -17,7 +17,6 @@ IP-CIDR,2001:df0:423::/48,no-resolve
 IP-CIDR,2001:df0:9c0::/48,no-resolve
 IP-CIDR,2001:df0:1bc0::/48,no-resolve
 IP-CIDR,2001:df0:25c0::/48,no-resolve
-IP-CIDR,2001:df0:2e00::/48,no-resolve
 IP-CIDR,2001:df0:2e80::/48,no-resolve
 IP-CIDR,2001:df0:59c0::/48,no-resolve
 IP-CIDR,2001:df0:85c0::/48,no-resolve
@@ -115,7 +114,6 @@ IP-CIDR,2400:3140::/32,no-resolve
 IP-CIDR,2400:3160::/32,no-resolve
 IP-CIDR,2400:31c0::/32,no-resolve
 IP-CIDR,2400:3200::/32,no-resolve
-IP-CIDR,2400:3280::/32,no-resolve
 IP-CIDR,2400:32c0::/32,no-resolve
 IP-CIDR,2400:3340::/32,no-resolve
 IP-CIDR,2400:33c0::/32,no-resolve
@@ -530,7 +528,6 @@ IP-CIDR,2401:9e40::/32,no-resolve
 IP-CIDR,2401:9f80::/32,no-resolve
 IP-CIDR,2401:9fa0::/32,no-resolve
 IP-CIDR,2401:a140::/32,no-resolve
-IP-CIDR,2401:a180::/32,no-resolve
 IP-CIDR,2401:a2e0::/32,no-resolve
 IP-CIDR,2401:a340::/32,no-resolve
 IP-CIDR,2401:a3a0::/32,no-resolve
@@ -1990,7 +1987,7 @@ IP-CIDR,2407:fc80::/32,no-resolve
 IP-CIDR,2407:fd80::/32,no-resolve
 IP-CIDR,2408:4000::/22,no-resolve
 IP-CIDR,2408:6000::/24,no-resolve
-IP-CIDR,2408:8000::/20,no-resolve
+IP-CIDR,2408:8000::/17,no-resolve
 IP-CIDR,2409:1000::/20,no-resolve
 IP-CIDR,2409:2000::/21,no-resolve
 IP-CIDR,2409:6000::/20,no-resolve
